@@ -1,0 +1,305 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>피리 vs 여명신검</title>
+<meta name="claude:search" content="원신 무기 비교 계산기. 자백·알베도의 에스피찰의 피리 vs 여명신검, 베스나·오데트의 불꽃의 인도자·은강검·해연의 피날레 딜량을 비교한다. 가동률 슬라이더와 재련·스탯 입력으로 그래프와 표가 즉시 바뀌는 무기 손익분기 계산기.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<style>
+/* VOICE work: a weapon comparison sheet for a player
+   IDEA a theorycrafting calc sheet: each character's break-even curve is the answer
+   PICTURE per character, damage vs Harbinger uptime: flat-ish Flute line vs rising Harbinger line, crossing marked
+   COLOUR white ground, near-black ink, Geo gold leads, jade for Flute, crimson for Harbinger
+   TYPE Noto Sans KR 800 display + Noto Sans KR text
+   LAYOUT title+finding across top, global controls strip, two character columns (stack under 900px) */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#13120f);--ink:light-dark(#1b1913,#eeeae0);--mute:light-dark(#6b665a,#a39d8e);--line:light-dark(#e6e1d4,#2c2a24);--panel:light-dark(#faf8f2,#1b1a16);--geo:light-dark(#a87508,#e0b046);--flute:light-dark(#127a5a,#3fc79a);--dawn:light-dark(#c0362c,#ff7a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(22px,3vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 0 10px;font-weight:800}
+.lead{font-size:17px;max-width:62em;margin:0}
+.lead b{color:var(--geo)}
+.top{border-bottom:4px solid var(--geo)}
+.global{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;margin-top:18px;font-size:15px}
+select,input[type=number]{font:inherit;font-size:16px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+input[type=number]{width:5.5em}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:10px;padding:18px;background:var(--panel)}
+.card h2{font-size:26px;margin:0;letter-spacing:-.02em;line-height:1.2}
+.card h2 small{font-size:14px;color:var(--mute);font-weight:400;margin-left:6px}
+.verdict{font-size:17px;margin:6px 0 12px;min-height:3.1em}
+.verdict b.f{color:var(--flute)}.verdict b.d{color:var(--dawn)}
+.sl{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.4em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.sl output{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+input[type=range]{width:100%;height:44px;background:transparent;-webkit-appearance:none;appearance:none}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--c) var(--p),var(--line) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--bg);border:3px solid var(--c);margin-top:-8px;cursor:grab}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--c)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--bg);border:3px solid var(--c)}
+input[type=range]:focus-visible{outline:2px solid var(--geo);outline-offset:2px}
+.fig{position:relative;height:250px;margin:8px 0 4px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Noto Sans KR",sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+thead th{font-weight:600;color:var(--mute)}
+th.f{color:var(--flute)}th.d{color:var(--dawn)}
+tr.tot td{font-weight:800;font-size:15px}
+details{margin-top:12px;font-size:15px}
+summary{cursor:pointer;font-weight:600;padding:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:6px 14px;margin-top:6px}
+.grid label{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.notes{font-size:15px;color:var(--ink)}
+.notes li{margin:4px 0}
+.notes .m{color:var(--mute)}
+button{font:inherit;font-size:15px;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:40px}
+button:hover{border-color:var(--geo)}
+@media(max-width:600px){.sl{grid-template-columns:7.5em minmax(0,1fr) 3em}table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+
+<section class="band top"><div class="wrap">
+  <h1>에스피찰의 피리 vs 여명신검</h1>
+  <p class="lead" id="lead">자백(90레벨 0돌파)과 알베도(90레벨 1돌파)에게 두 무기를 쥐여 주고 사이클 딜을 비교했습니다. 슬라이더로 <b>여명신검 HP 90% 가동률</b>을 바꾸면 그래프가 바로 다시 그려집니다.</p>
+  <div class="global">
+    <label>피리 재련 <select id="rF"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select></label>
+    <label>여명 재련 <select id="rH"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select></label>
+    <label>서클릿 <select id="circ"><option value="auto" selected>무기별 최적 자동</option><option value="cr">치명타 확률</option><option value="cd">치명타 피해</option><option value="def">방어력%</option></select></label>
+    <button id="reset" type="button">기본값으로</button>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap cols" id="cols"></div></section>
+
+<section class="band" style="border-top:4px solid var(--geo)"><div class="wrap">
+  <h2 style="font-size:clamp(26px,3.4vw,38px);margin:0 0 6px;letter-spacing:-.02em;line-height:1.15">베스나 · 오데트: 불꽃의 인도자 vs 은강검 vs 해연의 피날레</h2>
+  <p class="lead" id="vo-lead"></p>
+  <div class="global">
+    <label>불꽃의 인도자 <select id="vo-rE"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select>재</label>
+    <label>은강검 <select id="vo-rS"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select>재</label>
+    <label>해연의 피날레 <select id="vo-rF"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select>재</label>
+    <label><input type="checkbox" id="vo-dup"> 같은 무기 중복 조합도 보기</label>
+  </div>
+  <div class="cols" style="margin-top:18px">
+    <article class="card">
+      <h2>무기 배분별 파티 딜<small>베스나·오데트 90레벨 0돌파</small></h2>
+      <div id="vo-bars" style="margin:14px 0"></div>
+      <div id="vo-sl"></div>
+    </article>
+    <article class="card">
+      <h2>캐릭터별 무기 효과</h2>
+      <div class="scroll"><table id="vo-t"></table></div>
+      <details><summary>스탯·사이클 직접 수정</summary><div class="grid" id="vo-inp"></div></details>
+    </article>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap notes">
+  <h2 style="font-size:24px;margin:0 0 8px">계산 기준과 한계</h2>
+  <ul>
+    <li><b>무기</b> 피리: 기초 공격력 454, 방어력 69.0%, 원소 전투 스킬 후 15초 방어력 +16~32%. 여명신검: 기초 공격력 401, 치명타 피해 46.9%, HP 90% 이상일 때 치명타 확률 +14~28%.</li>
+    <li><b>자백</b> 기초 방어력 957, 돌파 치명타 피해 38.4%. 영마의 질주 1타(바위, 방어 172.5%·1레벨)와 2타(달결정, 방어 141%·1레벨, 고유 특성 +방어 60%), 원소폭발 2타를 사이클 4회+1회로 계산합니다. 달결정 직접 피해는 방어력×1.6 × (1+월징 기초 보너스, 방어 100당 0.7%·최대 14%) × (1+원마 보너스 6·EM/(EM+2000) + 달반응 보너스) × 치명 × 저항으로 두었고, 일반 피해% 버프와 적 방어는 받지 않습니다.</li>
+    <li><b>알베도</b> 기초 방어력 876, 바위 피해 28.8%. 찰나의 꽃(방어 133.6%·1레벨) 개수와 원소폭발(공격력 기반)을 합산합니다. <b>마도 알베도</b>(마녀의 과제 완료, 마도 2명 이상 편성) 기준입니다. 강화된 1돌파로 스킬 후 20초 동안 방어력 +50%가 붙고, 은백꽃이 있으면 꽃 1회마다 방어력 240%만큼 피해가 더해집니다. 마도·비밀 의식 피해 보너스(방어 1000당 4%, 최대 12% + 방어 1000당 10%, 최대 30%)는 꽃·스킬·폭발 모두에 받도록 계산했습니다. 고유 특성의 HP 50% 미만 적 +25%는 제외했습니다.</li>
+    <li><b>표준 빌드 가정</b> 자백: 밤하늘의 베일 4세트(원마 80, 치확 30%), 시계·잔 방어력%. 알베도: 황금 극단 4세트(스킬 피해 +45%, 필드 밖이면 +70%: 꽃은 70%, 필드에서 치는 발동타는 45%, 원소폭발은 0%), 시계 방어력%, 잔 바위. 허공에 핀 꿈으로 보려면 세트 방어% 54, 세트 바위% 24, 세트 스킬피해% 0으로 바꾸면 됩니다. 부옵은 각 카드의 '스탯 직접 수정'에서 바꿀 수 있습니다.</li>
+    <li class="m">자백은 신규 캐릭터라 공략 사이트마다 수치가 조금씩 다릅니다(KQM 퀵가이드, genshin-center 기준). 특히 달결정 직접 피해의 1.6 계수와 고유 특성 +60% 방어가 더해지는 위치는 추정입니다. 두 무기 모두 방어력에 똑같이 곱해지므로 <b>무기 간 비율</b>은 거의 영향을 받지 않지만 절대 딜 수치는 참고용입니다. 적: 100레벨, 바위 저항 10%.</li>
+    <li><b>베스나·오데트</b> (나무위키 기준) 베스나 기초 공격력 354·치확 24.2%, 오데트 기초 공격력 335·치피 88.4%. 불꽃의 인도자: 공격력 510, 원마 165, 원소 반응 후 공격력 +16~32%, 별빛 반응 후 별빛 피해 +16~32%. 직접 반응 피해로는 발동하지 않아 <b>오데트는 별 확산 파티에서 발동 불가</b>(기본 가동률 0%). 은강검: 공격력 510, 공격력 41.3%, 스킬 후 원마 +52~104 (2스택). 해연의 피날레: 공격력 565, 공격력 27.6%, 스킬 후 15초 공격력 +12~24%, 생명의 계약(HP 최대치 25%)이 치유로 해제되면 해제량의 2.4~4.8%만큼 공격력 +150~300 (힐러가 있어야 해제).</li>
+    <li>별 확산 직접 피해 = 배율 × 공격력 × (1+별빛 기초 보너스, 공격력 100당 0.7%·최대 14%) × (1 + 6·EM/(EM+2000) + 별빛 피해 보너스) × 치명 × 저항. 반응 피해는 레벨 계수 1446.85 × 0.75(바람 타격) / ×3(별빛 돌풍 3레벨 이상)이고, 4명의 기여를 강한 순서로 60:30:5:5 가중합합니다(아카라이브 정리글). 오데트 고유 특성 2(공격력 1000 초과분 100당 +1.5%, 최대 30%)를 오데트 별빛 피해에 곱합니다.</li>
+    <li>사이클 가정: 베스나 바람 무장 2회(바람검 2단계 영검 + 3단계 3회 + 마지막 영검, 엄숙 6스택) + 원소폭발 1회, 오데트 스킬 1회(여명의 춤 마무리 + 눈 그림자 스텝 8회). 별 확산 10회, 별빛 돌풍 3레벨 이상 폭발 4회. 오데트 광채 60%와 용광로 4세트 50%는 두 사람 모두 받는다고 봤습니다. 베스나 바람검 본타·바람깃 같은 일반 바람 피해는 제외했습니다.</li>
+    <li class="m">여명신검 치확은 HP 체크라 알베도처럼 필드 밖에서 꽃으로 딜하는 경우엔 거의 100% 유지됩니다. 반면 자백은 필드에서 맞기 때문에 쉴더 유무가 결정적입니다.</li>
+  </ul>
+</div></section>
+
+<script>
+{
+const MUL=[1,1.075,1.15,1.25,1.325,1.4,1.5,1.6,1.7,1.8,1.9,2,2.125,2.25,2.375];
+const FL={atk:454,defp:69,pas:[16,20,24,28,32]}, HB={atk:401,cd:46.9,pas:[14,17.5,21,24.5,28]};
+const CIRC={cr:31.1,cd:62.2,def:58.3};
+const DEFAULTS={
+ zibai:{uH:100,uF:100,lvS:9,lvB:9,strides:4,react:0,subCR:20,subCD:40,subDEF:15,flatDEF:40,subEM:40,setCR:30,setEM:80,geoMates:1,hydroMates:1,lunarB:10,extraDEFp:0,extraCR:0},
+ albedo:{uH:100,uF:75,lvS:9,lvB:9,blossoms:10,burst:1,subCR:25,subCD:50,subDEF:15,flatDEF:40,subATK:10,setDEF:0,setGeo:0,skOff:70,skOn:45,hex:1,uSilver:100,uC1:100,extraDEFp:0,extraCR:0}
+};
+let S=JSON.parse(JSON.stringify(DEFAULTS));
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('ko-KR');
+const crit=(cr,cd)=>1+Math.min(Math.max(cr,0),100)/100*cd/100;
+const RES=0.9, DEFM=190/(190+200);
+
+function zibai(w,u,circ){
+  const p=S.zibai,rF=+$('rF').value-1,rH=+$('rH').value-1;
+  let defp=58.3*2+p.subDEF+p.extraDEFp+15*p.geoMates, cr=5+p.subCR+p.setCR+p.extraCR, cd=50+38.4+p.subCD;
+  if(w==='F'){defp+=FL.defp+FL.pas[rF]*p.uF/100}else{cd+=HB.cd;cr+=HB.pas[rH]*u/100}
+  if(circ==='cr')cr+=CIRC.cr;else if(circ==='cd')cd+=CIRC.cd;else defp+=CIRC.def;
+  const DEF=957*(1+defp/100)+p.flatDEF, EM=p.setEM+p.subEM+60*p.hydroMates;
+  const C=crit(cr,cd), mS=MUL[p.lvS-1], mB=MUL[p.lvB-1];
+  const base=Math.min(0.007*DEF/100,0.14), emB=6*EM/(EM+2000);
+  const lunar=(m)=>m*DEF*1.6*(1+base)*(1+emB+p.lunarB/100)*C*RES;
+  const geo=(m)=>m*DEF*C*DEFM*RES;
+  const s1=geo(1.725*mS), s2=lunar(1.41*mS+0.6), b1=geo(1.27*mB), b2=lunar(1.777*mB);
+  const re=1.6*1446.85*(1+base)*(1+emB+p.lunarB/100)*C*RES;
+  const total=p.strides*(s1+s2)+b1+b2+p.react*re;
+  return {DEF,cr:Math.min(cr,100),crRaw:cr,cd,EM,C,rows:[['영마의 질주 1타 (바위)',s1],['영마의 질주 2타 (달결정)',s2],['원소폭발 1타 (바위)',b1],['원소폭발 2타 (달결정)',b2],['달결정 반응 1회',re]],total,circ};
+}
+function albedo(w,u,circ){
+  const p=S.albedo,rF=+$('rF').value-1,rH=+$('rH').value-1;
+  let defp=p.setDEF+p.subDEF+p.extraDEFp+58.3, cr=5+p.subCR+p.extraCR, cd=50+p.subCD, atk=251, geoB=28.8+46.6+p.setGeo;
+  if(w==='F'){defp+=FL.defp+FL.pas[rF]*p.uF/100;atk+=FL.atk}else{cd+=HB.cd;cr+=HB.pas[rH]*u/100;atk+=HB.atk}
+  if(circ==='cr')cr+=CIRC.cr;else if(circ==='cd')cd+=CIRC.cd;else defp+=CIRC.def;
+  defp+=50*p.uC1/100;
+  const DEF=876*(1+defp/100)+p.flatDEF, ATK=atk*(1+p.subATK/100)+311;
+  const hx=p.hex?1:0, rite=hx*(Math.min(4*DEF/1000,12)+Math.min(10*DEF/1000,30));
+  const C=crit(cr,cd), mS=MUL[p.lvS-1], mB=MUL[p.lvB-1], k=b=>(1+(geoB+b)/100)*C*DEFM*RES;
+  const bl=(1.336*mS+2.4*hx*p.uSilver/100)*DEF*k(p.skOff+rite), sk=1.304*mS*ATK*k(p.skOn+rite), bu=(3.672+0.72*7)*mB*ATK*k(rite);
+  const total=p.blossoms*bl+sk+p.burst*bu;
+  return {DEF,ATK,rite,cr:Math.min(cr,100),crRaw:cr,cd,C,rows:[['찰나의 꽃 1회',bl],['스킬 발동 1타',sk],['원소폭발 전체 (본타+꽃 7)',bu]],total,circ};
+}
+const FN={zibai,albedo};
+function best(ch,w,u){
+  const c=$('circ').value;
+  if(c!=='auto')return FN[ch](w,u,c);
+  return ['cr','cd','def'].map(x=>FN[ch](w,u,x)).reduce((a,b)=>b.total>a.total?b:a);
+}
+const CN={cr:'치확',cd:'치피',def:'방%'};
+
+const CH=[
+ {id:'zibai',name:'자백',sub:'90레벨 · 0돌파',sl:[['uH','여명 HP 90% 가동률','%','dawn',0,100],['uF','피리 버프 가동률','%','flute',0,100],['lvS','원소 전투 스킬 레벨','','geo',1,13],['lvB','원소폭발 레벨','','geo',1,13],['react','달결정 반응 횟수','회','geo',0,20]],
+  inp:[['strides','사이클당 영마의 질주'],['subCR','부옵 치확%'],['subCD','부옵 치피%'],['subDEF','부옵 방어%'],['flatDEF','부옵 방어 +'],['subEM','부옵 원마'],['setCR','세트 치확%'],['setEM','세트 원마'],['geoMates','다른 바위 파티원'],['hydroMates','물 파티원'],['lunarB','달반응 피해 보너스%'],['extraDEFp','기타 방어% 버프'],['extraCR','기타 치확 버프']]},
+ {id:'albedo',name:'알베도',sub:'90레벨 · 1돌파',sl:[['uH','여명 HP 90% 가동률','%','dawn',0,100],['uF','피리 버프 가동률','%','flute',0,100],['lvS','원소 전투 스킬 레벨','','geo',1,13],['lvB','원소폭발 레벨','','geo',1,13],['blossoms','사이클당 꽃 발동','회','geo',0,30]],
+  inp:[['hex','마도 비밀 의식 (0/1)'],['uSilver','은백꽃 유지율%'],['uC1','1돌파 방어+50% 유지율%'],['burst','원소폭발 사용 (0/1)'],['subCR','부옵 치확%'],['subCD','부옵 치피%'],['subDEF','부옵 방어%'],['flatDEF','부옵 방어 +'],['subATK','부옵 공격%'],['skOff','세트 스킬피해% (필드 밖, 꽃)'],['skOn','세트 스킬피해% (필드 위, 발동타)'],['setDEF','세트 방어%'],['setGeo','세트 바위%'],['extraDEFp','기타 방어% 버프'],['extraCR','기타 치확 버프']]}
+];
+
+$('cols').innerHTML=CH.map(c=>`<article class="card" id="c-${c.id}">
+ <h2>${c.name}<small>${c.sub}</small></h2>
+ <p class="verdict" id="v-${c.id}"></p>
+ ${c.sl.map(([k,l,u,col,mn,mx])=>`<div class="sl"><label for="${c.id}-${k}">${l}</label><input type="range" id="${c.id}-${k}" data-ch="${c.id}" data-k="${k}" min="${mn}" max="${mx}" step="1" style="--c:var(--${col})"><output id="o-${c.id}-${k}"></output></div>`).join('')}
+ <div class="fig" id="f-${c.id}"></div>
+ <div class="scroll"><table id="t-${c.id}"></table></div>
+ <details><summary>스탯 직접 수정</summary><div class="grid">${c.inp.map(([k,l])=>`<label>${l}<input type="number" id="${c.id}-${k}" data-ch="${c.id}" data-k="${k}" step="any"></label>`).join('')}</div></details>
+</article>`).join('');
+
+function syncInputs(){
+  CH.forEach(c=>[...c.sl.map(s=>s[0]),...c.inp.map(s=>s[0])].forEach(k=>{$(`${c.id}-${k}`).value=S[c.id][k]}));
+}
+document.querySelectorAll('[data-ch]').forEach(el=>el.addEventListener('input',()=>{
+  const v=parseFloat(el.value);if(!isNaN(v)){S[el.dataset.ch][el.dataset.k]=v;render()}
+}));
+['rF','rH','circ'].forEach(id=>$(id).addEventListener('change',render));
+$('reset').addEventListener('click',()=>{S=JSON.parse(JSON.stringify(DEFAULTS));$('rF').value=5;$('rH').value=5;$('circ').value='auto';syncInputs();render()});
+
+function curve(ch){
+  const F=best(ch,'F',0).total, H=[];
+  for(let u=0;u<=100;u+=2)H.push([u,best(ch,'H',u).total]);
+  let be=null;for(let u=0;u<=100;u++){if(best(ch,'H',u).total>=F){be=u;break}}
+  return {F,H,be};
+}
+function drawChart(ch,cv){
+  const box=$('f-'+ch),W=box.clientWidth,Hh=box.clientHeight;if(!W)return;
+  const m={l:54,r:14,t:16,b:34},w=W-m.l-m.r,h=Hh-m.t-m.b;
+  const all=[cv.F,...cv.H.map(d=>d[1])],lo=Math.min(...all)*0.9,hi=Math.max(...all)*1.05;
+  const x=u=>m.l+u/100*w,y=v=>m.t+h-(v-lo)/(hi-lo)*h;
+  const u=S[ch].uH,cur=best(ch,'H',u).total;
+  const ticks=[];const step=Math.pow(10,Math.floor(Math.log10((hi-lo)/3)));const st=[1,2,5,10].map(k=>k*step).find(s=>(hi-lo)/s<=5);
+  for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)ticks.push(v);
+  const k=n=>n>=10000?(n/10000).toFixed(n%10000?1:0)+'만':fmt(n);
+  let s=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="여명 가동률에 따른 사이클 딜">`;
+  s+=ticks.map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${k(v)}</text>`).join('');
+  s+=[0,25,50,75,100].filter(t=>W>=420||t%50===0).map(t=>`<text x="${x(t)}" y="${Hh-12}" text-anchor="middle">${t}%</text>`).join('');
+  s+=`<text x="${W-m.r}" y="${Hh-0}" text-anchor="end" style="font-size:12px">여명 HP 90% 가동률 →</text>`;
+  s+=`<line x1="${x(0)}" x2="${x(100)}" y1="${y(cv.F)}" y2="${y(cv.F)}" stroke="var(--flute)" stroke-width="3"/>`;
+  s+=`<polyline fill="none" stroke="var(--dawn)" stroke-width="3" points="${cv.H.map(d=>x(d[0])+','+y(d[1])).join(' ')}"/>`;
+  s+=`<text x="${m.l+6}" y="${y(cv.F)-8}" style="fill:var(--flute);font-weight:600">피리 ${k(cv.F)}</text>`;
+  if(cv.be!==null&&cv.be>0)s+=`<line x1="${x(cv.be)}" x2="${x(cv.be)}" y1="${m.t}" y2="${m.t+h}" stroke="var(--ink)" stroke-dasharray="3 4"/><text x="${x(cv.be)+(cv.be>70?-6:6)}" y="${m.t+12}" text-anchor="${cv.be>70?'end':'start'}" style="fill:var(--ink);font-weight:600">손익분기 ${cv.be}%</text>`;
+  s+=`<circle cx="${x(u)}" cy="${y(cur)}" r="6" fill="var(--dawn)" stroke="var(--panel)" stroke-width="2"/>`;
+  s+=`<text x="${x(u)+(u>60?-10:10)}" y="${y(cur)+(cur>cv.F?-10:18)}" text-anchor="${u>60?'end':'start'}" style="fill:var(--dawn);font-weight:600">여명 ${k(cur)}</text>`;
+  box.innerHTML=s+'</svg>';
+}
+const cvs={};
+function render(){
+  const lines=[];
+  CH.forEach(c=>{
+    c.sl.forEach(([k,,u])=>{const el=$(`${c.id}-${k}`),mn=+el.min,mx=+el.max;el.style.setProperty('--p',((S[c.id][k]-mn)/(mx-mn)*100)+'%');$(`o-${c.id}-${k}`).textContent=S[c.id][k]+u});
+    const F=best(c.id,'F',0),H=best(c.id,'H',S[c.id].uH),r=H.total/F.total;
+    cvs[c.id]=curve(c.id);
+    const win=r>=1?'d':'f',pct=Math.abs(r-1)*100,be=cvs[c.id].be;
+    $('v-'+c.id).innerHTML=`현재 조건에서 <b class="${win}">${win==='f'?'에스피찰의 피리</b>가':'여명신검</b>이'} <b class="${win}">${pct.toFixed(1)}%</b> 더 셉니다. `+(be===null?'여명은 HP 100% 유지해도 피리를 못 넘습니다.':be===0?'여명이 가동률과 상관없이 앞섭니다.':`여명은 HP 가동률 <b>${be}%</b> 이상이어야 피리를 이깁니다.`);
+    lines.push(`${c.name}: ${win==='f'?'피리':'여명'} +${pct.toFixed(1)}%`);
+    const row=(l,a,b,f=fmt)=>`<tr><td>${l}</td><td>${f(a)}</td><td>${f(b)}</td><td>${typeof a==='number'&&a?((b/a-1)*100).toFixed(1)+'%':''}</td></tr>`;
+    let t=`<thead><tr><th>항목</th><th class="f">피리</th><th class="d">여명</th><th>여명/피리</th></tr></thead><tbody>`;
+    t+=row('방어력',F.DEF,H.DEF);
+    if(F.ATK)t+=row('공격력',F.ATK,H.ATK);
+    if(F.ATK&&S.albedo.hex)t+=`<tr><td>비밀 의식 피해 보너스</td><td>${F.rite.toFixed(1)}%</td><td>${H.rite.toFixed(1)}%</td><td></td></tr>`;
+    t+=`<tr><td>치명타 확률 / 피해</td><td>${F.crRaw.toFixed(1)} / ${F.cd.toFixed(1)}</td><td>${H.crRaw.toFixed(1)}${H.crRaw>100?'(초과)':''} / ${H.cd.toFixed(1)}</td><td></td></tr>`;
+    t+=row('치명 기댓값 배율',F.C,H.C,v=>v.toFixed(3));
+    t+=`<tr><td>최적 서클릿</td><td>${CN[F.circ]}</td><td>${CN[H.circ]}</td><td></td></tr>`;
+    F.rows.forEach((rw,i)=>{if(c.id==='zibai'&&i===4&&!S.zibai.react)return;t+=row(rw[0],rw[1],H.rows[i][1])});
+    t+=`<tr class="tot"><td>사이클 합계</td><td>${fmt(F.total)}</td><td>${fmt(H.total)}</td><td>${((r-1)*100).toFixed(1)}%</td></tr></tbody>`;
+    $('t-'+c.id).innerHTML=t;
+    drawChart(c.id,cvs[c.id]);
+  });
+}
+CH.forEach(c=>{const ro=new ResizeObserver(()=>cvs[c.id]&&drawChart(c.id,cvs[c.id]));ro.observe($('f-'+c.id))});
+syncInputs();render();
+}
+</script>
+<script>
+{
+const MUL=[1,1.075,1.15,1.25,1.325,1.4,1.5,1.6,1.7,1.8,1.9,2,2.125,2.25,2.375];
+const W={EG:{name:'불꽃의 인도자',short:'불꽃',atk:510},SR:{name:'은강검',short:'은강',atk:510},FD:{name:'해연의 피날레',short:'피날레',atk:565}};
+const PAS={EG:[16,20,24,28,32],SR:[52,65,78,91,104],FDa:[12,15,18,21,24],FDr:[2.4,3,3.6,4.2,4.8],FDc:[150,187.5,225,262.5,300]};
+const D={v:{lvS:9,lvB:9,modes:2,bursts:1,stacks:6,uEG:100,uSR:100,uFDa:100,uFD:100,hpSub:0,subCR:15,subCD:40,subATK:15,subEM:40,a4n:3,setCR:16,setDMG:40,reso:15,extraATKp:0,extraDMG:0},
+ o:{lvS:9,steps:8,uEG:0,uSR:100,uFDa:100,uFD:100,hpSub:0,subCR:30,subCD:30,subATK:15,subEM:30,reso:15,extraATKp:0,extraDMG:0},
+ team:{a1:60,furnace:50,swirls:10,gusts:4,gustMul:3,others:0.6}};
+let S=JSON.parse(JSON.stringify(D));
+const $=id=>document.getElementById(id), fmt=n=>Math.round(n).toLocaleString('ko-KR');
+const RES=0.9,DEFM=190/390,LV=1446.85;
+const crit=(cr,cd)=>1+Math.min(Math.max(cr,0),100)/100*cd/100, emb=em=>6*em/(em+2000);
+function stats(who,w){const p=S[who],rE=+$('vo-rE').value-1,rS=+$('vo-rS').value-1,rF=+$('vo-rF').value-1;
+ let base=who==='v'?354:335,hp=(who==='v'?13262:12981)*(1+p.hpSub/100)+4780,atkp=46.6*2+p.subATK+p.extraATKp,flat=311,em=p.subEM,cr=5+p.subCR+p.reso,cd=50+p.subCD,dmg=S.team.a1+S.team.furnace+p.extraDMG;
+ if(who==='v'){cr+=19.2+p.setCR;cd+=62.2;atkp+=6*p.a4n;dmg+=p.setDMG}else{cd+=38.4;cr+=31.1}
+ if(w==='EG'){em+=165;atkp+=PAS.EG[rE]*p.uEG/100;dmg+=PAS.EG[rE]*p.uEG/100}
+ else if(w==='SR'){atkp+=41.3;em+=2*PAS.SR[rS]*p.uSR/100}
+ else{atkp+=27.6+PAS.FDa[rF]*p.uFDa/100;flat+=Math.min(hp*0.25*PAS.FDr[rF]/100,PAS.FDc[rF])*p.uFD/100}
+ const ATK=(base+W[w].atk)*(1+atkp/100)+flat;return {ATK,em,cr,cd,dmg,C:crit(cr,cd),eb:emb(em)}}
+function calc(vw,ow){const V=stats('v',vw),O=stats('o',ow);
+ const baseB=Math.max(Math.min(0.007*V.ATK/100,.14),Math.min(0.007*O.ATK/100,.14));
+ const star=(m,X)=>m*X.ATK*(1+baseB)*(1+X.eb+X.dmg/100)*X.C*RES;
+ const vm=MUL[S.v.lvS-1],vb=MUL[S.v.lvB-1],om=MUL[S.o.lvS-1];
+ const vDir=S.v.modes*star((1.12+3*0.448*4+1.568)*vm*(1+0.1*S.v.stacks),V)+S.v.bursts*star(2.632*vb,V);
+ const a4=1+Math.min(Math.max(O.ATK-1000,0)/100*0.015,0.3);
+ const oDir=star((4.59+S.o.steps/2*(0.41+0.48))*om,O)*a4+(1.081+0.958)*om*O.ATK*O.C*DEFM*RES;
+ const rv=x=>LV*(1+baseB)*(1+x.eb+x.dmg/100)*x.C*RES;
+ const a=rv(V),b=rv(O),hi=Math.max(a,b),lo=Math.min(a,b);
+ const react=(0.6*hi+0.3*lo+0.1*lo*S.team.others)*(0.75*S.team.swirls+S.team.gustMul*S.team.gusts);
+ return {V,O,vDir,oDir,react,total:vDir+oDir+react}}
+const SL=[['v','uEG','베스나 불꽃 버프','dawn'],['o','uEG','오데트 불꽃 버프','dawn'],['v','uSR','베스나 은강 2스택','flute'],['o','uSR','오데트 은강 2스택','flute'],['v','uFD','베스나 생명의 계약 해제','geo'],['o','uFD','오데트 생명의 계약 해제','geo']];
+$('vo-sl').innerHTML=SL.map(([g,k,l,c])=>`<div class="sl"><label for="vo-${g}-${k}">${l}</label><input type="range" id="vo-${g}-${k}" min="0" max="100" style="--c:var(--${c})"><output id="o-vo-${g}-${k}"></output></div>`).join('');
+const INP=[['v','lvS','베스나 스킬 레벨'],['v','lvB','베스나 폭발 레벨'],['v','modes','바람 무장 횟수'],['v','bursts','베스나 폭발 횟수'],['v','subCR','베스나 부옵 치확'],['v','subCD','베스나 부옵 치피'],['v','subATK','베스나 부옵 공%'],['v','subEM','베스나 부옵 원마'],['v','hpSub','베스나 HP%'],['v','uFDa','베스나 피날레 공% 가동률'],['v','a4n','얼음·바람 파티원 수'],
+ ['o','lvS','오데트 스킬 레벨'],['o','steps','눈 그림자 스텝 횟수'],['o','subCR','오데트 부옵 치확'],['o','subCD','오데트 부옵 치피'],['o','subATK','오데트 부옵 공%'],['o','subEM','오데트 부옵 원마'],['o','hpSub','오데트 HP%'],['o','uFDa','오데트 피날레 공% 가동률'],
+ ['team','a1','광채 별빛 피해%'],['team','furnace','용광로 별빛 피해%'],['team','swirls','별 확산 횟수'],['team','gusts','별빛 돌풍 폭발'],['team','others','나머지 2명 기여 비율']];
+$('vo-inp').innerHTML=INP.map(([g,k,l])=>`<label>${l}<input type="number" step="any" id="vo-${g}-${k}-n" data-g="${g}" data-k="${k}"></label>`).join('');
+function sync(){SL.forEach(([g,k])=>$(`vo-${g}-${k}`).value=S[g][k]);INP.forEach(([g,k])=>$(`vo-${g}-${k}-n`).value=S[g][k])}
+SL.forEach(([g,k])=>$(`vo-${g}-${k}`).addEventListener('input',e=>{S[g][k]=+e.target.value;render()}));
+document.querySelectorAll('#vo-inp input').forEach(el=>el.addEventListener('input',()=>{const v=parseFloat(el.value);if(!isNaN(v)){S[el.dataset.g][el.dataset.k]=v;render()}}));
+['vo-rE','vo-rS','vo-rF','vo-dup'].forEach(id=>$(id).addEventListener('change',render));
+const KS=['EG','SR','FD'];
+function render(){
+ SL.forEach(([g,k])=>{const el=$(`vo-${g}-${k}`);el.style.setProperty('--p',S[g][k]+'%');$(`o-vo-${g}-${k}`).textContent=S[g][k]+'%'});
+ const dup=$('vo-dup').checked;
+ const combos=[];KS.forEach(a=>KS.forEach(b=>{if(dup||a!==b)combos.push({a,b,r:calc(a,b)})}));combos.sort((x,y)=>y.r.total-x.r.total);
+ const top=combos[0].r.total;
+ $('vo-bars').innerHTML=combos.map((c,i)=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:9px 0"><div style="font-size:15px${i===0?';font-weight:700':''}">베스나 ${W[c.a].short} · 오데트 ${W[c.b].short}</div><div style="font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap">${fmt(c.r.total)} ${i?`<span style="color:var(--mute)">(${((c.r.total/top-1)*100).toFixed(1)}%)</span>`:''}</div><div style="grid-column:1/-1;height:12px;background:var(--line);border-radius:3px;overflow:hidden;display:flex"><span style="width:${c.r.vDir/top*100}%;background:var(--geo)"></span><span style="width:${c.r.oDir/top*100}%;background:var(--flute)"></span><span style="width:${c.r.react/top*100}%;background:var(--dawn)"></span></div></div>`).join('')+
+  `<div style="font-size:13px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px"><span><b style="color:var(--geo)">■</b> 베스나 직접 별 확산</span><span><b style="color:var(--flute)">■</b> 오데트 딜</span><span><b style="color:var(--dawn)">■</b> 별 확산 반응</span></div>`;
+ const b=combos[0];
+ $('vo-lead').innerHTML=`가장 높은 배분은 <b>베스나 ${W[b.a].name} · 오데트 ${W[b.b].name}</b>입니다. 2위(베스나 ${W[combos[1].a].short} · 오데트 ${W[combos[1].b].short})보다 <b>${((top/combos[1].r.total-1)*100).toFixed(1)}%</b> 높습니다.`;
+ const ref='SR',vR=calc('EG',ref),oR=calc(ref,'SR');
+ const rowsV=KS.map(k=>{const r=calc(k,'SR');return [k,r.V,r.vDir]}), rowsO=KS.map(k=>{const r=calc('EG',k);return [k,r.O,r.oDir]});
+ const mxV=Math.max(...rowsV.map(r=>r[2])),mxO=Math.max(...rowsO.map(r=>r[2]));
+ const tr=(rows,mx)=>rows.map(([k,X,d])=>`<tr><td>${W[k].name}</td><td>${fmt(X.ATK)}</td><td>${fmt(X.em)}</td><td>${fmt(X.dmg)}%</td><td>${fmt(d)}</td><td>${d>=mx?'최고':((d/mx-1)*100).toFixed(1)+'%'}</td></tr>`).join('');
+ $('vo-t').innerHTML=`<thead><tr><th>무기</th><th>공격력</th><th>원마</th><th>별빛 피해</th><th>본인 딜</th><th>비교</th></tr></thead><tbody><tr><td colspan="6" style="font-weight:700;color:var(--geo)">베스나</td></tr>${tr(rowsV,mxV)}<tr><td colspan="6" style="font-weight:700;color:var(--flute)">오데트</td></tr>${tr(rowsO,mxO)}</tbody>`;
+}
+sync();render();
+}
+</script>
+
+</body></html>
